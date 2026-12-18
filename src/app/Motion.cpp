@@ -139,7 +139,7 @@ QPixmap crop(const QPixmap& pixmap, const QRect& rect)
 bool reduceMotion()
 {
     if (s_reduceMotion < 0)
-        s_reduceMotion = QSettings().value(QLatin1String(ReduceMotionKey), false).toBool() ? 1 : 0;
+        s_reduceMotion = QSettings().value(QLatin1String(ReduceMotionKey), true).toBool() ? 1 : 0;
     return s_reduceMotion == 1;
 }
 

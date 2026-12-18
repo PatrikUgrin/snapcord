@@ -106,7 +106,7 @@ QString UpdateChecker::currentVersion()
 
 bool UpdateChecker::automaticChecks()
 {
-    return QSettings().value(AutomaticKey, true).toBool();
+    return QSettings().value(AutomaticKey, false).toBool();
 }
 
 void UpdateChecker::setAutomaticChecks(bool enabled)

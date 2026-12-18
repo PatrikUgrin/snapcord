@@ -154,7 +154,6 @@ private:
     QWidget* buildAppearancePage();
     QWidget* buildSoundsPage();
     QWidget* buildNotificationsPage();
-    QWidget* buildActivityPage();
     QWidget* buildLanguagePage();
     QWidget* buildAboutPage();
     void refreshAboutPage();

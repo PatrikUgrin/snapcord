@@ -102,13 +102,8 @@ public:
     // Asks the Gateway for members whose name starts with `query`; they arrive later (usersChanged).
     void searchGuildMembers(const QString& guildId, const QString& query);
 
-    // Member sidebar of a guild channel. `lastRow` is the last row on screen, so the rows around it get
-    // filled in while scrolling. Asking again for the same rows sends nothing.
-    void subscribeMemberList(const QString& guildId, const QString& channelId, int lastRow = 0);
-    // The row ranges asked for, as opcode 37 expects them: [[0, 99], [100, 199], ...].
-    static QJsonArray memberListRanges(int lastRow);
-    // Null until the Gateway has sent that channel's list.
-    const MemberList* memberList(const QString& guildId, const QString& channelId) const;
+    // Guild text channel on screen: opcode 37 with typing only (no member-list ranges or activities).
+    void subscribeGuildChannel(const QString& guildId, const QString& channelId);
 
     // Full profile (bio, banner, badges, mutual servers...). With a guild, it also has the member's
     // roles and join date. Cached for a few minutes. `profile` is null on failure, with an error text.
@@ -139,10 +134,6 @@ public:
     void openDirectMessage(const QString& userId, DirectMessageCallback callback);
     void setStatus(UserStatus status);
     void setCustomStatus(const CustomStatus& status);
-    // Activities this client detects itself (the game being played, the Spotify song), shared with the
-    // status. `source` keeps them apart ("game", "spotify"); an empty activity removes that source's one.
-    void setLocalActivity(const QString& source, const QJsonObject& activity);
-
     // Moderation. `viewedChannelId` is only the page the request claims to come from. `error` is empty on success.
     // Timeout `seconds` <= 0 removes it. An empty `channelId` disconnects the member from voice.
     void setServerMute(const QString& guildId, const QString& userId, const QString& viewedChannelId, bool mute,
@@ -199,7 +190,6 @@ public:
 signals:
     // `statusChanged` is false when only the activities changed (e.g. the next song).
     void presenceChanged(const QString& userId, bool statusChanged);
-    void memberListChanged(const QString& guildId);
     // The current user's profile was edited (from this or another client).
     void selfProfileChanged();
     void ready();
@@ -220,8 +210,6 @@ signals:
     void typingStarted(const QString& channelId, const QString& userId);
     // A message that deserves a notification: a direct message or a mention.
     void notificationMessage(const Message& message);
-    // Connected accounts (Spotify, Steam...) were added, removed or changed.
-    void connectionsChanged();
     // An invite looked up for a message finished loading (or failed).
     void inviteLoaded(const QString& code);
 
@@ -245,8 +233,6 @@ private:
     void finishAction(const RestClient::Response& response, ResultCallback callback);
     void requestMissingUsers();
     void storePresence(const QJsonObject& json);
-    void onMemberListUpdate(const QJsonObject& data);
-    MemberListItem memberListItem(const QString& guildId, const QJsonObject& json);
     void loadSessions(const QJsonArray& sessions);
     void sendOwnPresence();
     void patchSettings(const QJsonObject& changes);
@@ -290,22 +276,12 @@ private:
     UserStatus m_selfStatus = UserStatus::Online;
     CustomStatus m_selfCustomStatus;
     QList<Activity> m_selfActivities; // from the user's sessions, without the custom status
-    QMap<QString, QJsonObject> m_localActivities; // by source, in a stable order
-    QTimer m_presenceTimer; // groups activity changes that come close together into one update
+    QTimer m_presenceTimer; // groups status changes that come close together into one update
     bool m_gatewayReady = false;
     QHash<QString, CachedProfile> m_profiles; // by "userId/guildId"
-    // Member lists of every guild opened in this session. The Gateway keeps a guild subscribed (and keeps
-    // sending its updates) after the user leaves it, and does not send the list again on coming back.
-    struct GuildMemberLists
-    {
-        QHash<QString, MemberList> lists;        // by list ID, once the Gateway sent it in full
-        QHash<QString, QString> channelLists;    // channel ID -> list ID
-    };
-    QHash<QString, GuildMemberLists> m_memberLists; // by guild ID
     QHash<QString, QHash<QString, QString>> m_guildMembers; // guild ID -> user ID -> nickname
     QHash<QString, int> m_relationships; // user ID -> Relationship::Type
     QHash<QString, QHash<QString, QStringList>> m_memberRoles; // guild ID -> user ID -> role IDs
-    QString m_listGuildId;   // the channel on screen
-    QString m_listChannelId;
-    QJsonArray m_listRanges;
+    QString m_subscribedGuildId;   // guild text channel on screen (typing subscription)
+    QString m_subscribedChannelId;
 };

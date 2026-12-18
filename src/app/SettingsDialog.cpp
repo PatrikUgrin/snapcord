@@ -3,7 +3,6 @@
 #include "Language.h"
 #include "Motion.h"
 #include "Notifier.h"
-#include "RichPresence.h"
 #include "Theme.h"
 #include "UpdateDialog.h"
 #include "VoiceController.h"
@@ -392,8 +391,6 @@ SettingsDialog::SettingsDialog(VoiceController* voice, QWidget* parent)
     navigation->addItem(tr("Sound Effects"));
     navigation->addItem(tr("Appearance"));
     navigation->addItem(tr("Notifications"));
-    if constexpr (RichPresence::Enabled)
-        navigation->addItem(tr("Activity Privacy"));
     navigation->addItem(tr("Language"));
     navigation->addItem(tr("About"));
 
@@ -418,8 +415,6 @@ SettingsDialog::SettingsDialog(VoiceController* voice, QWidget* parent)
     m_settingsPages->addWidget(buildSoundsPage());
     m_settingsPages->addWidget(buildAppearancePage());
     m_settingsPages->addWidget(buildNotificationsPage());
-    if constexpr (RichPresence::Enabled)
-        m_settingsPages->addWidget(buildActivityPage());
     m_settingsPages->addWidget(buildLanguagePage());
     m_settingsPages->addWidget(buildAboutPage());
     connect(navigation, &QListWidget::currentRowChanged, m_settingsPages, [this](int row) {
@@ -732,35 +727,6 @@ QWidget* SettingsDialog::buildNotificationsPage()
     sound->setChecked(Notifier::soundEnabled());
     connect(sound, &QCheckBox::toggled, this, &Notifier::setSoundEnabled);
     layout->addWidget(option(sound, tr("Only for direct messages and mentions, like the notifications.")));
-    layout->addStretch();
-    return content;
-}
-
-QWidget* SettingsDialog::buildActivityPage()
-{
-    auto* content = new QWidget;
-    content->setObjectName(QStringLiteral("settingsContent"));
-    content->setAttribute(Qt::WA_StyledBackground);
-    auto* layout = new QVBoxLayout(content);
-    layout->setContentsMargins(40, 32, 40, 32);
-    layout->setSpacing(12);
-    auto* title = new QLabel(tr("Activity Privacy"));
-    title->setObjectName(QStringLiteral("settingsTitle"));
-    layout->addWidget(title);
-    layout->addSpacing(8);
-
-    auto* games = new QCheckBox(tr("Share the game you are playing"));
-    games->setChecked(RichPresence::shareGames());
-    connect(games, &QCheckBox::toggled, this, &RichPresence::setShareGames);
-    layout->addWidget(option(games, tr("Games are recognized from the programs running on this computer, "
-                                       "using Discord's list of detectable games.")));
-
-    auto* spotify = new QCheckBox(tr("Display Spotify as your status"));
-    spotify->setChecked(RichPresence::shareSpotify());
-    connect(spotify, &QCheckBox::toggled, this, &RichPresence::setShareSpotify);
-    layout->addWidget(option(spotify, tr("Shows the song you are listening to. Requires your Spotify account to be "
-                                         "connected to Discord (Settings > Connections in the official app), with "
-                                         "\"Display Spotify as your status\" turned on there.")));
     layout->addStretch();
     return content;
 }

@@ -1,6 +1,5 @@
 add_library(snapcord_core STATIC
     ClientProperties.cpp ClientProperties.h
-    GameDetector.cpp GameDetector.h
     GuildFolders.cpp GuildFolders.h
     Gateway.cpp Gateway.h
     Log.cpp Log.h
@@ -15,7 +14,6 @@ add_library(snapcord_core STATIC
     RestClient.cpp RestClient.h
     RsaKey.cpp RsaKey.h
     Session.cpp Session.h
-    SpotifyPresence.cpp SpotifyPresence.h
     UpdateChecker.cpp UpdateChecker.h
     UploadLimits.h
     ZlibStream.cpp ZlibStream.h
